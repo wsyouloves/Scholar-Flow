@@ -1,0 +1,106 @@
+<wxs src="../../utils/tools.wxs" module="tools"></wxs>
+<cu-custom bgColor="bg-white">
+  <view slot="content"> </view>
+</cu-custom>
+<view class="container">
+  <view class="logo">
+    <image src="/asset/imgs/logo.png" mode="aspectFit"></image>
+  </view>
+  <view class="nav-list">
+    <view bindtap="nav" data-index="{{index}}" class="nav-item" wx:for="{{navList}}" wx:key>
+      <image class="nav-icon" src="{{item.icon}}" mode="aspectFill"></image>
+      <view class="nav-title">{{item.title}}</view>
+    </view>
+  </view>
+  <view class="today-course">
+    <view class="course-option">
+      <view class="option-title">今日课表</view>
+      <view class="option-time">第{{nowWeek}}周 周{{tools.getWeekText(todayWeek)}}</view>
+    </view>
+    <view class="course-box">
+      <block wx:if="{{todayCourseList.length == 0}}">
+        <view class="empty-course">
+          <image class="empty-img" src="/asset/imgs/empty.png" mode="aspectFill"></image>
+        <view class="empty-title">今天没有课哦，快去充实一下自己吧！</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="course-list">
+          <!-- 今日课表卡片内原来的 course-list 替换为以下结构 -->
+        <view class="course-list">
+          <view class="course-item" wx:for="{{todayCourseList}}" wx:key="index">
+            <!-- 左侧：课程名 + 类别标签 -->
+            <view class="course-info">
+              <view class="course-name">{{item.name}}</view>
+              <view class="course-tags">
+                <text class="tag category-tag" wx:if="{{item.category}}">{{item.category}}</text>
+                <text class="tag method-tag" wx:if="{{item.method}}">{{item.method}}</text>
+              </view>
+            </view>
+            <!-- 右侧：节次 + 地点 -->
+            <view class="course-detail">
+              <view class="course-section" wx:if="{{item.cleanSection}}">
+                <text class="section-icon">📖</text>
+                <text>{{item.cleanSection}}</text>
+              </view>
+              <view class="course-section" wx:elif="{{item.section}}">
+                <text class="section-icon">📖</text>
+                <text>第{{item.section}}节</text>
+                <text wx:if="{{item.sectionCount && item.sectionCount > 1}}">-{{item.section+item.sectionCount-1}}节</text>
+              </view>
+              <view class="course-address">
+                <text class="address-icon">📍</text>
+                <text>{{item.address ? item.address : '未知'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+<!-- 近期截止（会议+期刊） -->
+<view class="today-course">
+    <view class="course-option">
+      <view class="option-title">近期截止</view>
+      <view class="option-time">剩余时间最短</view>
+    </view>
+    <view class="course-box">
+      <block wx:if="{{recentDeadlineList.length == 0}}">
+        <view class="empty-course">
+          <image class="empty-img" src="/asset/imgs/empty.png" mode="aspectFill"></image>
+          <view class="empty-title">暂无即将截止的会议或期刊</view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="course-list">
+          <view class="course-item deadline-item" wx:for="{{recentDeadlineList}}" wx:key="id" bindtap="onDeadlineTap" data-item="{{item}}">
+              <view class="deadline-info">
+                  <view class="deadline-title">
+                      <text class="item-type {{item.type === 'conference' ? 'type-conference' : 'type-journal'}}">{{item.type === 'conference' ? '会议' : '期刊'}}</text>
+                      <text class="deadline-name">{{item.title}}</text>
+                      <text class="rec-tag" wx:if="{{item.isRecommended}}">🌟 推荐</text>
+                  </view>
+                  <view class="deadline-meta">
+                      <text class="ccf-badge ccf-{{item.ccfLevelCode}}">{{item.ccfLevel || 'CCF N'}}</text>
+                      <text class="deadline-category">{{item.category || '综合'}}</text>
+                  </view>
+                  <view class="deadline-desc" wx:if="{{item.description}}">{{item.description}}</view>
+              </view>
+              <view class="deadline-time">
+                <text class="deadline-remain">{{item.deadlineText}}</text>
+                <text class="deadline-full-date">DDL：{{item.deadlineDate}}</text>
+              </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 退出登录按钮 -->
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+
+</view>

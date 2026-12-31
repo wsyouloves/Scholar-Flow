@@ -1,0 +1,165 @@
+<!-- pages/meetings/index.wxml -->
+<view class="container">
+  <!-- 状态栏占位（动态高度） -->
+  <view class="status-bar" style="height: {{statusBarHeight}}px;"></view>
+  
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-title">ccfddl</view>
+  </view>
+
+  <!-- 搜索与筛选栏 -->
+  <view class="filter-bar">
+    <view class="search-box">
+      <icon type="search" size="16" color="#999"></icon>
+      <input placeholder="搜索会议" bindinput="onSearchInput" placeholder-class="search-placeholder" />
+    </view>
+    <view class="filter-buttons">
+      <!-- 类别按钮 + 标记 -->
+      <view class="filter-btn" bindtap="toggleCategoryFilter">
+        类别 
+        <text class="filter-badge" wx:if="{{selectedCategories.length > 0}}"></text>
+        <text class="arrow">▼</text>
+      </view>
+      <!-- CCF等级按钮 + 标记 -->
+      <view class="filter-btn" bindtap="toggleCCFFilter">
+        CCF等级 
+        <text class="filter-badge" wx:if="{{selectedCCFLevel}}"></text>
+        <text class="arrow">▼</text>
+      </view>
+    </view>
+  </view>
+  <!-- 在筛选栏 <view class="filter-bar"> 之后 -->
+  <view class="recommend-section" wx:if="{{recommendations.length > 0}}">
+    <view class="section-title">🌟 为你推荐</view>
+    <scroll-view scroll-x class="recommend-scroll" show-scrollbar="{{false}}">
+      <view class="rec-card" wx:for="{{recommendations}}" wx:key="id" bindtap="onRecommendTap" data-item="{{item}}">
+        <text class="rec-title">{{item.title}}</text>
+        <text class="rec-ccf ccf-{{item.ccfLevelCode}}">{{item.ccfLevel}}</text>
+        <text class="rec-ddl">{{item.countdown}}</text>
+        <text class="rec-reason">{{item.reason}}</text>
+      </view>
+    </scroll-view>
+  </view>
+  <!-- 会议列表 -->
+  <scroll-view scroll-y class="meeting-list" enhanced show-scrollbar="{{false}}">
+    <block wx:if="{{filteredMeetings.length > 0}}">
+      <view class="meeting-card" wx:for="{{filteredMeetings}}" wx:key="id" bindtap="onMeetingTap" data-item="{{item}}">
+        <!-- 卡片头部：标题 + 爱心 -->
+        <view class="title-row">
+          <!-- <text class="meeting-title">{{item.title}}</text> -->
+          <view class="title-left">
+            <text class="meeting-title">{{item.title}}</text>
+            <text class="rec-tag" wx:if="{{item.isRecommended}}">🌟 推荐</text>
+          </view>
+          <text class="heart-icon {{item.isCollected ? 'heart-filled' : 'heart-outline'}}" catchtap="toggleCollect" data-id="{{item.id}}" data-type="{{item.type}}">{{item.isCollected ? '❤️' : '🤍'}}</text>
+        </view>
+        <view class="meeting-meta">
+          <text class="ccf-badge ccf-{{item.ccfLevelCode}}">{{item.ccfLevel}}</text>
+          <text class="ddl">DDL: {{item.ddl}}</text>
+        </view>
+        <view class="meeting-info">
+          <text class="countdown">倒计时: {{item.countdown}}</text>
+          <text class="category">| {{item.category}}</text>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="empty-tip">暂无相关会议</view>
+  </scroll-view>
+
+  <!-- 底部 TabBar -->
+  <!-- <view class="tab-bar">
+    <view class="tab-item active">
+      <text>会议</text>
+    </view>
+    <view class="tab-item">
+      <text>期刊</text>
+    </view>
+    <view class="tab-item">
+      <text>辅导</text>
+    </view>
+    <view class="tab-item">
+      <text>更多</text>
+    </view>
+  </view> -->
+</view>
+
+<!-- 类别筛选面板 - 增强版 -->
+<van-popup 
+  show="{{showCategoryFilter}}" 
+  position="top" 
+  custom-style="height: auto; max-height: 70vh; top: {{statusBarHeight + 100}}px;"
+  bind:close="onCloseCategoryFilter"
+  overlay="{{true}}"
+  close-on-click-overlay="{{true}}">
+  <view class="popup-header">
+    <text class="popup-title">选择类别</text>
+    <text class="selected-count" wx:if="{{selectedCategories.length > 0}}">(已选{{selectedCategories.length}})</text>
+  </view>
+  
+  <!-- 字母快速导航栏 -->
+  <view class="letter-nav" wx:if="{{letterList.length > 0}}">
+    <view 
+      wx:for="{{letterList}}" 
+      wx:key="index" 
+      class="letter-item"
+      bindtap="onCategoryLetterTap"
+      data-letter="{{item}}">
+      {{item}}
+    </view>
+  </view>
+  
+  <!-- 分类选项区域（支持滚动和锚点） -->
+  <scroll-view 
+    scroll-y 
+    class="category-scroll" 
+    scroll-into-view="{{categoryScrollIntoView}}"
+    scroll-with-animation="{{true}}">
+    <view wx:for="{{groupedCategories}}" wx:key="letter" class="category-group" id="group-{{item.letter}}">
+      <view class="group-header">{{item.letter}}</view>
+      <view class="filter-options">
+        <view 
+          wx:for="{{item.items}}" 
+          wx:key="index"
+          wx:for-item="cat"
+          class="filter-option {{categorySelectedMap[cat] ? 'selected' : ''}}"
+          bindtap="toggleCategory" 
+          data-category="{{cat}}">
+          <text class="option-text">{{cat}}</text>
+          <text class="check-mark" wx:if="{{categorySelectedMap[cat]}}">✓</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+  
+  <view class="popup-footer">
+    <button class="reset-btn" bindtap="resetCategories">重置</button>
+    <button class="confirm-btn" type="primary" bindtap="applyCategoryFilter">确定</button>
+  </view>
+</van-popup>
+
+<!-- CCF等级筛选面板 - 使用 van-popup -->
+<van-popup 
+  show="{{showCCFFilter}}" 
+  position="top" 
+  custom-style="height: auto; top: {{statusBarHeight + 100}}px;"
+  bind:close="onCloseCCFFilter"
+  overlay="{{true}}"
+  close-on-click-overlay="{{true}}">
+  <view class="popup-header">
+    <text class="popup-title">CCF等级</text>
+  </view>
+  <view class="ccf-options">
+    <view 
+      wx:for="{{ccfLevels}}" 
+      wx:key="index" 
+      class="ccf-level-item {{selectedCCFLevel === item ? 'selected' : ''}}"
+      bindtap="selectCCFLevel" data-level="{{item}}">
+      {{item}}
+    </view>
+  </view>
+  <view class="popup-footer">
+    <button class="reset-btn" bindtap="resetCCFLevel">重置</button>
+    <button class="confirm-btn" type="primary" bindtap="applyCCFFilter">确定</button>
+  </view>
+</van-popup>

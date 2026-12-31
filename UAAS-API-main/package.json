@@ -1,0 +1,39 @@
+{
+  "name": "baiyun-api",
+  "version": "1.0.0",
+  "description": "广东白云学院教务系统api，非官方api",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon ./bin/www",
+    "test": "pm2 start ecosystem.config.js --env test",
+    "pro": "pm2 start ecosystem.config.js --env pro",
+    "logs": "pm2 logs",
+    "stop": "pm2 stop ecosystem.config.js"
+  },
+  "keywords": [],
+  "author": "danbaixi",
+  "license": "ISC",
+  "dependencies": {
+    "@koa/router": "^12.0.0",
+    "axios": "^1.16.0",
+    "cheerio": "1.0.0-rc.12",
+    "chromadb": "^3.4.3",
+    "debug": "^4.3.4",
+    "dotenv": "^17.4.2",
+    "fake-useragent": "^1.0.1",
+    "iconv-lite": "^0.6.3",
+    "jsonwebtoken": "^9.0.3",
+    "koa": "^2.14.2",
+    "koa-bodyparser": "^4.4.0",
+    "koa-helmet": "^7.0.2",
+    "koa-session": "^6.4.0",
+    "log4js": "^6.9.1",
+    "md5": "^2.3.0",
+    "openai": "^6.37.0",
+    "sql.js": "^1.14.1",
+    "uuid": "^14.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  }
+}

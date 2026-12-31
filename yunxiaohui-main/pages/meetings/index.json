@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "van-popup": "@vant/weapp/popup/index"
+  },
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "",
+  "backgroundColor": "#f5f5f5",
+  "enablePullDownRefresh": true
+}

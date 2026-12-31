@@ -1,0 +1,75 @@
+<view class="page">
+  <!-- 固定顶部栏 -->
+  <view class="fixed-header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="header-content">
+      <view class="back-btn" bindtap="goBack">
+        <text class="back-text">返回</text>
+      </view>
+      <view class="header-title">详情</view>
+      <view class="header-placeholder"></view>
+    </view>
+    <view class="header-border"></view>
+  </view>
+
+  <!-- 可滚动内容区域 (避开顶部和底部) -->
+  <scroll-view scroll-y class="scroll-content" style="top: {{statusBarHeight + 44}}px; bottom: 60px;">
+    <view class="content-container" wx:if="{{item}}">
+      <!-- 标题行 + 爱心 (同一行) -->
+      <view class="title-row">
+        <!-- <text class="title">{{item.title}}</text> -->
+        <view class="title-left">
+          <text class="title">{{item.title}}</text>
+          <text class="rec-tag" wx:if="{{isRecommended}}">🌟 推荐</text>
+        </view>
+        <text class="heart-icon {{isCollected ? 'heart-filled' : 'heart-outline'}}" catchtap="toggleCollect">{{isCollected ? '❤️' : '🤍'}}</text>
+      </view>
+
+      <!-- 信息区域 (网格布局更美观) -->
+      <view class="info-grid">
+        <view class="info-item">
+          <text class="info-label">CCF等级：</text>
+          <text class="info-value ccf-{{item.ccfLevelCode}}">{{item.ccfLevel}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">截止时间：</text>
+          <text class="info-value">{{item.ddl}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">类别：</text>
+          <text class="info-value">{{item.category}}</text>
+        </view>
+        <view class="info-item" wx:if="{{item.location}}">
+          <text class="info-label">地点：</text>
+          <text class="info-value">{{item.location}}</text>
+        </view>
+        <view class="info-item" wx:if="{{item.deadlineNote}}">
+          <text class="info-label">备注：</text>
+          <text class="info-value">{{item.deadlineNote}}</text>
+        </view>
+      </view>
+
+      <!-- 简介 -->
+      <view class="section" wx:if="{{item.description}}">
+        <view class="section-title">简介</view>
+        <view class="section-content">{{item.description}}</view>
+      </view>
+
+      <!-- 详细介绍 -->
+      <view class="section" wx:if="{{item.introduction}}">
+        <view class="section-title">详细介绍</view>
+        <view class="section-content">{{item.introduction}}</view>
+      </view>
+
+      <!-- 官方网站 -->
+      <view class="section" wx:if="{{item.officialUrl}}">
+        <view class="section-title">官方网站</view>
+        <view class="official-url" bindtap="copyOfficialUrl">{{item.officialUrl}}</view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 固定底部按钮 -->
+  <view class="fixed-bottom">
+    <button class="latex-btn" bindtap="getLatexTemplate">获取 LaTeX/Word 模型</button>
+  </view>
+</view>

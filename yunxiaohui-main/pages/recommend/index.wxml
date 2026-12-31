@@ -1,0 +1,60 @@
+<view class="container">
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <view class="header-title">推荐投稿</view>
+    <view class="empty-block"></view>
+  </view>
+
+  <view class="agent-search-panel">
+    <view class="agent-search-title">智能会议检索</view>
+    <view class="agent-search-subtitle">输入研究方向或投稿要求，查找相关会议。</view>
+    <textarea class="agent-query" value="{{query}}" bindinput="onQueryInput" maxlength="1000"
+      placeholder="例如：域泛化语义分割，CCF B 类以上会议" auto-height="true" />
+    <view class="agent-examples">
+      <text bindtap="onExampleTap" data-query="计算机视觉 CCF B 类以上会议">计算机视觉</text>
+      <text bindtap="onExampleTap" data-query="高光谱遥感图像分类与分割会议">遥感图像</text>
+    </view>
+    <view class="agent-actions">
+      <button class="agent-submit" bindtap="onSearch" loading="{{loading && mode === 'search'}}" disabled="{{loading && mode === 'search'}}">智能检索</button>
+      <button class="agent-reset" bindtap="onReset">个性化推荐</button>
+    </view>
+    <view wx:if="{{submittedQuery}}" class="agent-active-query">当前检索：{{submittedQuery}}</view>
+  </view>
+  <view wx:if="{{partialMessage && !loading}}" class="agent-notice">{{partialMessage}}</view>
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <text>{{mode === 'search' ? '正在检索并评估会议候选，请稍候…' : '正在加载个性化推荐…'}}</text>
+  </view>
+  <view wx:elif="{{errorMessage}}" class="empty-wrap">
+    <text class="empty-text">{{errorMessage}}</text>
+    <button class="agent-retry" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <view wx:elif="{{recommendations.length === 0}}" class="empty-wrap">
+    <image src="/asset/imgs/empty.png" mode="aspectFit" class="empty-img"></image>
+    <text class="empty-text">{{mode === 'search' ? '未找到符合条件的会议，请尝试调整查询' : '暂无推荐内容'}}</text>
+  </view>
+
+  <view wx:else class="list">
+    <view
+      wx:for="{{recommendations}}"
+      wx:key="listKey"
+      class="card"
+      bindtap="onItemTap"
+      data-item="{{item}}"
+    >
+      <view class="card-header">
+        <view class="card-type {{item.item_type === 'meeting' ? 'type-meeting' : 'type-journal'}}">
+          {{item.item_type === 'meeting' ? '会议' : '期刊'}}
+        </view>
+        <view class="card-ccf">{{item.ccfLevel}}</view>
+        <view class="card-category">{{item.category}}</view>
+      </view>
+      <view class="card-title">{{item.title}}</view>
+      <view wx:if="{{item.shortTitle}}" class="card-short">{{item.shortTitle}}</view>
+      <view wx:if="{{item.deadlineNote || item.ddl}}" class="card-deadline">{{item.deadlineNote || item.ddl}}</view>
+      <view wx:if="{{item.impactFactor}}" class="card-if">影响因子: {{item.impactFactor}}</view>
+      <view wx:if="{{item.reason}}" class="card-reason">💡 {{item.reason}}</view>
+      <view class="card-tag">推荐</view>
+    </view>
+  </view>
+</view>

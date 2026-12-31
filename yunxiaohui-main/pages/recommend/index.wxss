@@ -1,0 +1,162 @@
+page {
+  background: #f5f5f5;
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg, #0ae8f0 0%, #88f2df 100%);
+  padding: 20rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+}
+
+.back-btn {
+  font-size: 28rpx;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.header-title {
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: bold;
+  text-align: center;
+  flex: 1;
+}
+
+.empty-block {
+  width: 80rpx;
+  flex-shrink: 0;
+}
+
+.loading-wrap, .empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 200rpx;
+}
+
+.empty-img {
+  width: 240rpx;
+  height: 240rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  color: #999;
+  font-size: 28rpx;
+}
+
+.list {
+  margin-top: -160rpx;
+  padding: 20rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  position: relative;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.card-type {
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  margin-right: 12rpx;
+}
+
+.type-meeting {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.type-journal {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.card-ccf {
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #ff6f00;
+  margin-right: 12rpx;
+  padding: 4rpx 8rpx;
+  background: #fff3e0;
+  border-radius: 4rpx;
+}
+
+.card-category {
+  font-size: 22rpx;
+  color: #888;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.card-short {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.card-deadline, .card-if {
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 4rpx;
+}
+
+.card-reason {
+  font-size: 24rpx;
+  color: #6b6a6a;
+  margin-top: 12rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(255, 149, 0, 0.1);
+  border-radius: 8rpx;
+  line-height: 1.5;
+}
+
+.card-tag {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  font-size: 22rpx;
+  color: #fff;
+  background: #ff9500;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+/* ScholarFlow Agentic RAG search panel */
+.agent-search-panel { background: #fff; margin: 180rpx 24rpx; padding: 26rpx; border-radius: 18rpx; box-shadow: 0 5rpx 18rpx rgba(30,55,85,.06); }
+.agent-search-title { font-size: 34rpx; font-weight: 650; color: #21384f; }
+.agent-search-subtitle { font-size: 25rpx; color: #657487; margin: 10rpx 0 20rpx; line-height: 1.55; }
+.agent-query { width: 100%; box-sizing: border-box; min-height: 130rpx; padding: 20rpx; border-radius: 12rpx; border: 1rpx solid #cbd8e5; background: #f7fafc; font-size: 28rpx; line-height: 1.6; color: #263b50; }
+.agent-examples { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 18rpx 0; }
+.agent-examples text { background: #eaf2fb; color: #285e92; border-radius: 24rpx; padding: 8rpx 18rpx; font-size: 24rpx; }
+.agent-actions { display: flex; gap: 14rpx; }
+.agent-actions button { flex: 1; margin: 0; font-size: 26rpx; border-radius: 12rpx; line-height: 2.8; }
+.agent-submit { color: #fff; background: #2b67a1; }
+.agent-submit[disabled] { color: #fff; background: #8da6be; }
+.agent-reset { color: #285e92; background: #eef3f8; }
+.agent-actions button::after, .agent-retry::after { border: 0; }
+.agent-active-query { color: #556b80; margin-top: 16rpx; font-size: 24rpx; overflow-wrap: anywhere; }
+.agent-notice { margin: 12rpx 24rpx; padding: 16rpx; background: #fff5e1; border-radius: 10rpx; color: #795919; font-size: 25rpx; }
+.agent-retry { color: #285e92; background: #eaf2fb; font-size: 26rpx; margin-top: 20rpx; }

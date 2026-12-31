@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <view class="header-title">我的收藏</view>
+    <view class="empty-block"></view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{favorites.length === 0}}" class="empty-wrap">
+    <image src="/asset/imgs/empty.png" mode="aspectFit" class="empty-img"></image>
+    <text class="empty-text">还没有收藏任何内容</text>
+  </view>
+
+  <view wx:else class="list">
+    <view
+      wx:for="{{favorites}}"
+      wx:key="id"
+      class="card"
+      bindtap="onItemTap"
+      data-item="{{item}}"
+    >
+      <view class="card-header">
+        <view class="card-type {{item.item_type === 'meeting' ? 'type-meeting' : 'type-journal'}}">
+          {{item.item_type === 'meeting' ? '会议' : '期刊'}}
+        </view>
+        <view class="card-ccf">{{item.ccfLevel}}</view>
+        <view class="card-category">{{item.category}}</view>
+      </view>
+      <view class="card-title">{{item.title}}</view>
+      <view wx:if="{{item.shortTitle}}" class="card-short">{{item.shortTitle}}</view>
+      <view wx:if="{{item.deadlineNote}}" class="card-deadline">{{item.deadlineNote}}</view>
+      <view wx:if="{{item.impactFactor}}" class="card-if">影响因子: {{item.impactFactor}}</view>
+      <view class="card-time">收藏于 {{item.created_at}}</view>
+      <view class="card-remove" catchtap="onRemoveFavorite" data-favrecordid="{{item.favRecordId}}">
+        取消收藏
+      </view>
+    </view>
+  </view>
+</view>

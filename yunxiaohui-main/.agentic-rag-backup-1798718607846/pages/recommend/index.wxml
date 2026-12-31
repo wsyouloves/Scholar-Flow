@@ -1,0 +1,40 @@
+<view class="container">
+  <view class="header" style="padding-top: {{statusBarHeight}}px;">
+    <view class="back-btn" bindtap="goBack">返回</view>
+    <view class="header-title">推荐投稿</view>
+    <view class="empty-block"></view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:elif="{{recommendations.length === 0}}" class="empty-wrap">
+    <image src="/asset/imgs/empty.png" mode="aspectFit" class="empty-img"></image>
+    <text class="empty-text">暂无推荐内容</text>
+  </view>
+
+  <view wx:else class="list">
+    <view
+      wx:for="{{recommendations}}"
+      wx:key="id"
+      class="card"
+      bindtap="onItemTap"
+      data-item="{{item}}"
+    >
+      <view class="card-header">
+        <view class="card-type {{item.item_type === 'meeting' ? 'type-meeting' : 'type-journal'}}">
+          {{item.item_type === 'meeting' ? '会议' : '期刊'}}
+        </view>
+        <view class="card-ccf">{{item.ccfLevel}}</view>
+        <view class="card-category">{{item.category}}</view>
+      </view>
+      <view class="card-title">{{item.title}}</view>
+      <view wx:if="{{item.shortTitle}}" class="card-short">{{item.shortTitle}}</view>
+      <view wx:if="{{item.deadlineNote}}" class="card-deadline">{{item.deadlineNote}}</view>
+      <view wx:if="{{item.impactFactor}}" class="card-if">影响因子: {{item.impactFactor}}</view>
+      <view wx:if="{{item.reason}}" class="card-reason">💡 {{item.reason}}</view>
+      <view class="card-tag">推荐</view>
+    </view>
+  </view>
+</view>
