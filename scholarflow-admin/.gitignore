@@ -1,0 +1,7 @@
+node_modules/
+dist/
+target/
+.m2/
+.npm-cache/
+.env
+*.log
