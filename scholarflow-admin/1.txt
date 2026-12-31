@@ -1,0 +1,116 @@
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $rng.GetBytes($bytes)
+    "CATALOG_FEED_KEY=$([Convert]::ToBase64String($bytes))"
+} finally {
+    $rng.Dispose()
+}
+CATALOG_FEED_URL=http://127.0.0.1:8088
+
+58.99 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+------
+Dockerfile:5
+
+--------------------
+
+   3 |     COPY pom.xml .
+
+   4 |     COPY src src
+
+   5 | >>> RUN mvn -B package
+
+   6 |     FROM eclipse-temurin:17-jre
+
+   7 |     WORKDIR /app
+
+--------------------
+
+target server: failed to solve: process "/bin/sh -c mvn -B package" did not complete successfully: exit code: 1
+
+
+ => CACHED [web build 6/7] COPY src src                                                                            0.0s
+ => ERROR [web build 7/7] RUN npm run build                                                                        0.9s
+------
+ > [web build 7/7] RUN npm run build:
+0.374
+0.374 > build
+0.374 > vite build
+0.374
+0.699 vite v5.4.19 building for production...
+0.802 transforming...
+0.819 ✓ 2 modules transformed.
+0.825 x Build failed in 96ms
+0.825 error during build:
+0.825 [vite]: Rollup failed to resolve import "/src/main.js" from "/app/index.html".
+0.825 This is most likely unintended because it can break your application at runtime.
+0.825 If you do want to externalize this module explicitly add it to
+0.825 `build.rollupOptions.external`
+0.825     at viteWarn (file:///app/node_modules/vite/dist/node/chunks/dep-C6uTJdX2.js:65839:17)
+0.825     at onRollupWarning (file:///app/node_modules/vite/dist/node/chunks/dep-C6uTJdX2.js:65871:5)
+0.825     at onwarn (file:///app/node_modules/vite/dist/node/chunks/dep-C6uTJdX2.js:65534:7)
+0.825     at file:///app/node_modules/rollup/dist/es/shared/node-entry.js:23066:13
+0.825     at Object.logger [as onLog] (file:///app/node_modules/rollup/dist/es/shared/node-entry.js:25049:9)
+0.825     at ModuleLoader.handleInvalidResolvedId (file:///app/node_modules/rollup/dist/es/shared/node-entry.js:23791:26)
+0.825     at file:///app/node_modules/rollup/dist/es/shared/node-entry.js:23749:26
+------
+Dockerfile:7
+
+--------------------
+
+   5 |     COPY index.html vite.config.js ./
+
+   6 |     COPY src src
+
+   7 | >>> RUN npm run build
+
+   8 |     FROM nginx:alpine
+
+   9 |     COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+--------------------
+
+target web: failed to solve: process "/bin/sh -c npm run build" did not complete successfully: exit code: 1
+
+
+84.39 [INFO]
+84.39 [ERROR] Errors:
+84.39 [ERROR]   CatalogIntegrationTest » IllegalState Unable to find a @SpringBootConfiguration by searching packages upwards from the test. You can use @ContextConfiguration, @SpringBootTest(classes=...) or other Spring Test supported mechanisms to explicitly declare the configuration classes to load. Classes annotated with @TestConfiguration are not considered.
+84.39 [INFO]
+84.39 [ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+84.39 [INFO]
+84.40 [INFO] ------------------------------------------------------------------------
+84.40 [INFO] BUILD FAILURE
+84.40 [INFO] ------------------------------------------------------------------------
+84.40 [INFO] Total time:  01:22 min
+84.40 [INFO] Finished at: 2026-12-02T13:19:19Z
+84.40 [INFO] ------------------------------------------------------------------------
+84.40 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.3:test (default-test) on project admin-server:
+84.40 [ERROR]
+84.40 [ERROR] See /app/target/surefire-reports for the individual test results.
+84.40 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+84.40 [ERROR] -> [Help 1]
+84.40 [ERROR]
+84.40 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+84.40 [ERROR] Re-run Maven using the -X switch to enable full debug logging.
+84.40 [ERROR]
+84.40 [ERROR] For more information about the errors and possible solutions, please read the following articles:
+84.40 [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+------
+Dockerfile:5
+
+--------------------
+
+   3 |     COPY pom.xml .
+
+   4 |     COPY src src
+
+   5 | >>> RUN mvn -B package
+
+   6 |     FROM eclipse-temurin:17-jre
+
+   7 |     WORKDIR /app
+
+--------------------
+
+target server: failed to solve: process "/bin/sh -c mvn -B package" did not complete successfully: exit code: 1

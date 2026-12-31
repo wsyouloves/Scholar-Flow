@@ -1,0 +1,34 @@
+services:
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: scholarflow_admin
+      MYSQL_USER: scholarflow
+      MYSQL_PASSWORD: ${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  server:
+    build: ../admin-server
+    environment:
+      ADMIN_DB_URL: jdbc:mysql://database:3306/scholarflow_admin
+      ADMIN_DB_PASSWORD: ${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD}
+      ADMIN_JWT_KEY: ${ADMIN_JWT_KEY:?Set ADMIN_JWT_KEY}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Set ADMIN_PASSWORD_HASH}
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    build: ../admin-web
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      - server
+volumes:
+  database:
