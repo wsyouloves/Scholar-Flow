@@ -1,129 +1,221 @@
-# ScholarFlow · 学术知识服务平台
+# ScholarFlow — 智能学术知识服务平台
 
-面向高校学生及科研人员的微信小程序，在原有云小慧校园服务的基础上，整合学术会议、期刊查询、智能会议检索、个性化投稿推荐、收藏及模板下载服务，帮助用户发现与研究方向相关的学术资源。
+**面向科研人员与高校学生的学术资源检索、个性化投稿推荐和运营管理平台。**
 
-![WeChat Mini Program](https://img.shields.io/badge/WeChat-Mini%20Program-07C160?logo=wechat&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=black) ![Vant Weapp](https://img.shields.io/badge/UI-Vant%20Weapp-1989FA) ![Agentic RAG](https://img.shields.io/badge/Backend-Agentic%20RAG-64748B)
+![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-6DB33F?logo=springboot&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-Koa-339933?logo=nodedotjs&logoColor=white) ![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white) ![WeChat](https://img.shields.io/badge/WeChat-Mini%20Program-07C160?logo=wechat&logoColor=white) ![AI](https://img.shields.io/badge/AI-Multi--Agent%20%26%20Agentic%20RAG-64748B)
 
-## 功能特性
+## 项目简介
 
-| 模块 | 功能 |
-| --- | --- |
-| 学术会议 | 会议浏览、关键词搜索、类别与 CCF 等级筛选、详情 |
-| 学术期刊 | 期刊信息浏览、查询及独立个性化推荐 |
-| 智能会议检索 | 自然语言学术需求输入、推荐结果与理由展示 |
-| 个性化推荐 | 调用服务端推荐接口，展示与课程画像和行为偏好相关的资源 |
-| 投稿辅助 | 资源收藏、Word / LaTeX 模板获取 |
-| 校园服务 | 用户登录、课程与成绩查询、个人中心 |
-
-智能会议检索与个性化推荐集中在 `pages/recommend/index` 投稿推荐页面；Agent 调度、向量召回、Reflection 与 Token 预算控制由 Node.js 后端完成，不在小程序端运行模型或保存模型密钥。
-
-## 技术栈
-
-- 微信小程序原生框架：JavaScript、WXML、WXSS、JSON
-- UI 组件：Vant Weapp（`@vant/weapp`）
-- 网络层：统一 `wx.request` 请求封装、身份令牌处理及异常反馈
-- 后端：Node.js / Koa、ChromaDB、Multi-Agent、Agentic RAG、GLM-4-Flash
+ScholarFlow 将用户端学术检索、智能推荐服务与后台学术资源治理整合为一套应用。用户可以通过研究主题及 CCF 等级等需求检索会议、获取个性化会议与期刊推荐、管理收藏及获取投稿模板；运营人员可以维护会议和期刊目录、执行批量导入导出及触发索引更新。项目基于原有云小慧小程序与 UAAS-API 教务服务扩展，新增了独立的学术运营管理端和多智能体推荐链路。
 
 ## 系统架构
 
 ```mermaid
 flowchart LR
-    U[用户] --> W[微信小程序]
-    W --> M[会议与期刊页面]
-    W --> A[智能检索 / 投稿推荐]
-    M --> P[统一 API 请求层]
-    A --> P
-    P --> K[Node.js / Koa]
-    K --> S[Multi-Agent / Agentic RAG]
-    K --> D[(SQLite)]
-    S --> V[(ChromaDB)]
-    S --> G[GLM-4-Flash]
+    subgraph User[用户端]
+        WX[微信小程序]
+    end
+    subgraph AI[智能学术服务 Node.js / Koa]
+        API[学术 REST API]
+        S[Supervisor]
+        R[Retrieval Agent]
+        P[Recommendation Agent]
+        E[Evaluation Agent]
+        W[Catalog Index Worker]
+        DB[(SQLite)]
+        API --> S --> R --> P --> E
+        E -->|Reflection 二次检索| R
+        E -->|返回候选及理由| API
+        API --> DB
+    end
+    subgraph Admin[运营管理 Spring Boot + Vue 3]
+        WEB[Vue 3 管理页面]
+        JAVA[Spring Boot 管理 API]
+        MYSQL[(MySQL)]
+        Q[索引任务队列]
+        WEB --> JAVA --> MYSQL
+        JAVA --> Q
+    end
+    WX --> API
+    R --> CH[(ChromaDB)]
+    S -.-> LLM[GLM-4-Flash]
+    E -.-> LLM
+    P -.-> LLM
+    Q -. 任务领取 / 结果回报 .-> W
+    W --> CH
+    DB -. 目录迁移脚本 .-> JAVA
 ```
 
-## 目录结构
+> SQLite 与 MySQL 是不同服务的数据存储。仓库包含目录迁移、索引任务队列和 Node.js 消费端，索引同步需要启用并配置对应服务；不假定所有后台编辑会实时双向同步至 SQLite。期刊自然语言 Agentic RAG 尚未接入，当前提供独立期刊推荐接口。
+
+## 核心功能
+
+| 模块             | 功能                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| 学术资源服务     | 会议与期刊列表、标题 / 类别 / CCF 等级筛选、详情、收藏、投稿模板 |
+| Multi-Agent 协同 | Supervisor-Worker 范式、统一 Agent 基座、工具注册与请求级共享上下文 |
+| Agentic RAG      | 查询改写、语义召回、等级与截止期约束、个性化重排、候选评估、Reflection 二次检索 |
+| 推理成本控制     | 最大两轮检索、模型 Token 预算估算、输出上限、异常降级        |
+| 用户端           | 微信小程序原生页面、智能会议检索、个性化投稿推荐、登录与校园课程服务 |
+| 运营管理         | 会议 / 期刊 CRUD、分页搜索、CCF 筛选、工作台统计、Excel 批量导入导出 |
+| 管理认证         | Spring Security JWT、管理员认证、审计日志相关实现            |
+| 目录治理         | 旧 SQLite 目录迁移、索引重建任务、任务领取与结果回报、Node.js 索引工作器 |
+
+## 核心检索流程
+
+```mermaid
+flowchart TD
+    U[用户自然语言查询 / 课程画像] --> S[Supervisor: 意图识别与查询改写]
+    S --> R[Retrieval Agent: ChromaDB 召回与硬条件过滤]
+    R --> P[Recommendation Agent: 个性化重排]
+    P --> E[Evaluation Agent: 结果评估]
+    E --> D{结果不足且还有迭代预算?}
+    D -->|是| REF[Reflection: 生成补充查询]
+    REF --> R
+    D -->|否| F[生成推荐理由与结构化结果]
+```
+
+例如：输入「计算机视觉 CCF B 类以上会议」，系统将检索主题与等级约束分离，结合向量距离、行为偏好和截止日期筛选候选。普通主题检索没有可投稿会议时可回退到明确标注的历史参考；明确要求未截止的查询不会放宽日期条件。推荐结果来自数据库中的候选，不凭空生成会议记录。
+
+Token 预算是模型调用侧的本地估算与输出上限控制，不是跨服务精确计费；Embedding Token 不包含在该预算内。
+
+## 技术栈
+
+| 子系统   | 技术                                                         |
+| -------- | ------------------------------------------------------------ |
+| 用户端   | 微信原生小程序、JavaScript、WXML、WXSS、Vant Weapp           |
+| 智能服务 | Node.js、Koa、Axios、sql.js（SQLite）、ChromaDB、GLM-4-Flash |
+| 管理前端 | Vue 3、Vite、Element Plus、Axios                             |
+| 管理后端 | Java 17、Spring Boot 3、MyBatis-Plus、MySQL 8、Spring Security JWT、OpenAPI |
+| 部署     | Docker Compose（管理端）、Nginx（管理页面）、独立 ChromaDB 服务、Nodemon / PM2（Node.js） |
+
+## 仓库结构
 
 ```text
-yunxiaohui-main/
-├── api/                       # 业务接口封装
-│   └── main.js
-├── pages/                     # 小程序页面
-│   ├── index/                 # 首页
-│   ├── login/                 # 登录
-│   ├── course/                # 课表与课程
-│   ├── score/                 # 成绩
-│   ├── meetings/              # 会议列表
-│   ├── meetings-detail/       # 会议详情
-│   ├── journals/              # 期刊列表
-│   ├── journals-detail/       # 期刊详情
-│   ├── recommend/             # 智能会议检索与投稿推荐
-│   └── mine/                  # 个人中心
-├── utils/                     # 网络请求及通用工具
-├── asset/                     # 图标和静态资源
-├── style/                     # 公共样式
-├── app.js                     # 小程序入口
-├── app.json                   # 页面注册与底部导航
-├── config.js                  # 服务端连接配置
-├── project.config.json        # 微信开发者工具项目配置
-└── package.json
+ScholarFlow/
+├── README.md
+├── .gitignore
+├── scholarflow-miniapp/             # 微信小程序（原 yunxiaohui-main）
+│   ├── api/
+│   ├── pages/
+│   ├── utils/
+│   ├── asset/
+│   ├── config.js
+│   └── package.json
+├── scholarflow-api/                 # 智能推荐服务（原 UAAS-API-main）
+│   ├── controllers/
+│   ├── routers/
+│   ├── routes/
+│   ├── database/
+│   ├── services/
+│   │   ├── agenticRecommend.js
+│   │   ├── agenticRecommend.test.js
+│   │   ├── catalogIndexWorker.js
+│   │   └── catalogIndexWorker.test.js
+│   ├── scripts/
+│   ├── util/
+│   ├── .env.example
+│   └── package.json
+└── scholarflow-admin/               # 独立运营管理平台
+    ├── admin-server/                # Spring Boot + Maven
+    │   ├── src/
+    │   ├── Dockerfile
+    │   └── pom.xml
+    ├── admin-web/                   # Vue 3 + Vite
+    │   ├── src/
+    │   ├── Dockerfile
+    │   └── package.json
+    ├── docker/compose.yml
+    ├── scripts/
+    └── sql/schema.sql
 ```
 
-## 本地开发
+上述为推荐的单仓库布局，各子工程保留原有入口、依赖清单和独立启动方式。
 
-### 1. 准备环境
+## 本地运行
 
-- 安装微信开发者工具，使用自己的小程序 AppID 或开发工具允许的测试方式。
-- 安装 Node.js / npm，用于安装 Vant Weapp 依赖。
-- 准备可访问的 ScholarFlow Node.js 后端（默认端口 `3000`）。
+### 1. 智能推荐服务
 
-### 2. 安装依赖
-
-在小程序项目根目录执行：
+需要 Node.js、npm、兼容的 ChromaDB 服务（默认 `localhost:8000`）以及已配置的 LLM / Embedding 凭据。根据 `scholarflow-api/.env.example` 创建本地 `.env`，实际参数以当前源码及配置模板为准。
 
 ```bash
+cd scholarflow-api
+npm ci
+# 首次初始化空开发索引时执行（需要可用的资源数据和 Embedding API）
+node scripts/initMeetingsVector.js
+node scripts/initJournalsVector.js
+npm start
+```
+
+服务默认端口 `3000`。已有 ChromaDB 索引请先备份并核对初始化脚本行为，避免错误重建真实数据。运行时 SQLite 数据库由现有初始化流程管理，不应提交包含用户记录的实际数据库文件。
+
+### 2. 微信小程序
+
+从仓库根目录执行：
+
+```bash
+cd scholarflow-miniapp
 npm ci
 ```
 
-在微信开发者工具中导入项目根目录，选择「工具 → 构建 npm」，生成所需的小程序组件。
+用微信开发者工具导入 `scholarflow-miniapp`，配置自己的合法 AppID 和后端服务地址（`config.js`），执行「工具 → 构建 npm」后编译。真机使用手机可访问的 HTTPS 服务，具体域名规则按实际微信项目配置。投稿推荐页面为 `pages/recommend/index`。
 
-### 3. 配置请求地址
+### 3. 后台运营管理端
 
-修改 `config.js` 中的 API 服务地址，使之指向正在运行的后端。例如模拟器本地联调时使用 `http://localhost:3000`（以真实端口为准），真机调试应使用手机能够访问的服务地址，生产环境按微信小程序要求配置合法 HTTPS 域名。
+需要 Docker Compose，或 Java 17、Maven、Node.js/npm 和 MySQL 8。参考 [管理端说明](scholarflow-admin/README.md)，先在 `scholarflow-admin` 本地创建 `.env`，配置 `ADMIN_DB_PASSWORD`、`MYSQL_ROOT_PASSWORD`、`ADMIN_JWT_KEY`（符合项目长度和 Base64 编码要求）、`ADMIN_PASSWORD_HASH`（BCrypt）等环境变量；不要提交实际值。
 
-AppID、AppSecret、登录令牌、用户数据和后端模型服务密钥不应作为私有配置提交到公开仓库；模型密钥只配置在后端。
+Docker 方式（从仓库根目录执行）：
 
-### 4. 编译运行
+```bash
+cd scholarflow-admin
+docker compose --env-file .env -f docker/compose.yml up --build
+```
 
-在微信开发者工具中执行编译，进入会议、期刊列表；在应用提供的投稿推荐入口进入 `pages/recommend/index`。也可使用开发工具的自定义编译模式直接调试该页面。
+默认管理端地址 `http://localhost:8088`，接口文档 `http://localhost:8088/swagger-ui.html`。
 
-## 智能检索与后端接口
+也可以准备 MySQL 数据库及配置后分别启动 `admin-server` 与 `admin-web`：
 
-| 功能 | 接口 |
-| --- | --- |
-| 会议列表 | `GET /meetings/list` |
-| 智能会议检索 | `GET /recommend/personalized?q=...` |
-| 个性化会议推荐 | `GET /recommend/personalized` |
-| 期刊列表 | `GET /journals/list` |
-| 个性化期刊推荐 | `GET /journals/personalized` |
-| 收藏与事件 | `/api/favorites`、`/event` |
-| 投稿模板 | `/templates/word/:type/:id`、`/templates/latex/:type/:id` |
+```bash
+# 管理服务：在 scholarflow-admin/admin-server 中执行
+mvn spring-boot:run
+# 管理页面：另开终端，在 scholarflow-admin/admin-web 中执行
+npm ci
+npm run dev
+```
 
-统一请求层位于 `api/main.js` 与 `utils/request.js`。小程序传递自然语言查询参数 `q`，解析后端 `code / msg / data` 响应，并展示会议列表、截止日期及推荐理由。
+### 4. 目录迁移与向量索引治理（可选）
 
-示例查询：
+管理端提供旧目录迁移脚本。使用 Node.js 22.13 或以上版本，从 `scholarflow-admin` 运行以下命令先做只读预检：
 
-- 计算机视觉相关会议
-- 推荐域泛化语义分割方向的 CCF B 类以上会议
-- 推荐近期未截止的遥感图像会议
+```bash
+node scripts/migrate-legacy.mjs "../scholarflow-api/data/researchmate.db"
+```
 
-系统会区分普通主题检索与可投稿需求。普通主题检索可能返回明确标记的历史会议；要求未截止时，只展示符合要求的有效会议。期刊仍走独立的查询及个性化推荐接口，自然语言 Multi-Agent 期刊检索尚未接入。
+仅在备份数据并确认目标管理库后，配置本地 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 与必要的 `ADMIN_BASE_URL`，追加 `--apply` 执行迁移。该操作涉及会议与期刊目录，不迁移原库用户、收藏与行为记录。
 
-## 联调检查
+索引治理包含 `CatalogIndexController`、`CatalogIndexQueue` 和 Node.js `catalogIndexWorker.js`。启用工作器需要设置 `CATALOG_INDEX_WORKER=true`、`CATALOG_FEED_URL` 和与管理端匹配的 `CATALOG_FEED_KEY`；请核对管理端的相应私有配置及数据源模式。管理端提供索引任务触发脚本 `scripts/rebuild-catalog-index.mjs`。只在受控环境中执行索引重建，并验证任务完成状态、实际向量索引与当前 API 查询的数据一致性。
 
-1. 后端、ChromaDB 和模型服务已启动，并完成会议索引初始化。
-2. 会议及期刊列表接口可返回数据。
-3. 投稿推荐页同时验证个性化推荐与自然语言会议查询，检查请求参数 `q`。
-4. 在后端控制台查看 `[Multi-Agent]` 日志，确认真实 Agent 调度、检索轮次与结果评估。
-5. 检查无结果、网络异常、加载状态及历史会议标注；若全部候选过期，请更新真实投稿日期与索引。
+## 接口摘要
 
-小程序与后端为独立工程。前端不直接承担 LLM 推理，也不以固定的进度动画代替后端真实执行轨迹。
+| 类型           | 接口 / 入口                                                  |
+| -------------- | ------------------------------------------------------------ |
+| 会议、期刊列表 | `GET /meetings/list`、`GET /journals/list`                   |
+| 智能会议检索   | `GET /recommend/personalized?q=...`                          |
+| 个性化推荐     | `GET /recommend/personalized`、`GET /journals/personalized`  |
+| 用户服务       | `/api/auth/login`、`/api/auth/wechat-login`、`/api/favorites`、`/event` |
+| 投稿模板       | `/templates/word/:type/:id`、`/templates/latex/:type/:id`    |
+| 管理端         | 独立 Spring Boot API，详细接口参见 Swagger UI                |
+| 索引任务       | `/api/catalog/index/rebuild`、`/internal/catalog/index/claim`、`/internal/catalog/index/result`（按认证及内部访问要求使用） |
+
+## 测试与状态
+
+在智能服务目录运行：
+
+```bash
+node --test services/agenticRecommend.test.js
+node --test services/catalogIndexWorker.test.js
+
+```
+
+前者覆盖 Agent 调度链路、查询约束、Reflection、历史回退和预算控制；后者针对索引工作器。模拟测试与真实服务联调是不同环节：实际推荐效果依赖模型、索引及资源数据的有效性。运行时通过 `[Multi-Agent]` 日志查看真实 Agent 轨迹、轮次、召回统计和 Token 报告。管理端的测试可通过 Maven 测试入口执行，部署后还应检查 CRUD、授权访问及索引任务闭环。
 
