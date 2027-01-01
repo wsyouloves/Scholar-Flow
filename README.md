@@ -8,11 +8,15 @@
 
 ScholarFlow 将用户端学术检索、智能推荐服务与后台学术资源治理整合为一套应用。用户可以通过研究主题及 CCF 等级等需求检索会议、获取个性化会议与期刊推荐、管理收藏及获取投稿模板；运营人员可以维护会议和期刊目录、执行批量导入导出及触发索引更新。项目基于原有云小慧小程序与 UAAS-API 教务服务扩展，新增了独立的学术运营管理端和多智能体推荐链路。
 
-![index](img/index.png)
+<table>
+  <tr>
+    <td><img src="img/index.png" alt="index" width="300"></td>
+    <td><img src="img/page1.png" alt="page1" width="300"></td>
+    <td><img src="img/page2.png" alt="page2" width="300"></td>
+  </tr>
+</table>
 
-![page1](img/page1.png)
 
-![page2](img/page2.png)
 
 ![page3](img/page3.png)
 
