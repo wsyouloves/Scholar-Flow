@@ -75,17 +75,7 @@ flowchart LR
 
 ## 核心检索流程
 
-```mermaid
-flowchart TD
-    U[用户自然语言查询 / 课程画像] --> S[Supervisor: 意图识别与查询改写]
-    S --> R[Retrieval Agent: ChromaDB 召回与硬条件过滤]
-    R --> P[Recommendation Agent: 个性化重排]
-    P --> E[Evaluation Agent: 结果评估]
-    E --> D{结果不足且还有迭代预算?}
-    D -->|是| REF[Reflection: 生成补充查询]
-    REF --> R
-    D -->|否| F[生成推荐理由与结构化结果]
-```
+![Agentic-RAG](img/Agentic-RAG.png)
 
 例如：输入「计算机视觉 CCF B 类以上会议」，系统将检索主题与等级约束分离，结合向量距离、行为偏好和截止日期筛选候选。普通主题检索没有可投稿会议时可回退到明确标注的历史参考；明确要求未截止的查询不会放宽日期条件。推荐结果来自数据库中的候选，不凭空生成会议记录。
 
